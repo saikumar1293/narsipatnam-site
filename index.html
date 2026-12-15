@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-map="data/nsp.json">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Town: Narsipatnam · a 3D miniature on the real street map</title>
+<meta name="description" content="An interactive 3D miniature of Narsipatnam, Andhra Pradesh, built on the real street map. Explore temples, cinemas, malls, hospitals, schools, colleges and the bus station, watch buses and autos on the real roads, and switch between day and night.">
+<meta name="theme-color" content="#F4F0E8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="My Town: Narsipatnam">
+<meta property="og:description" content="An interactive 3D miniature of Narsipatnam, Andhra Pradesh, built on the real street map. Explore temples, cinemas, malls, hospitals, schools, colleges and the bus station, watch buses and autos on the real roads, and switch between day and night.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Telugu:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="preload" href="data/nsp.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<script type="importmap">
+{"imports":{"three":"./js/vendor/three.module.min.js","three/addons/":"./js/vendor/addons/"}}
+</script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Interactive 3D miniature of Narsipatnam"></canvas>
+
+<div id="loader"><div>
+ <h2>My <em>Town</em></h2>
+ <svg viewBox="0 0 240 40" aria-hidden="true"><path d="M2 36 H24 L40 20 L54 30 L70 12 L84 26 V36 H100 V24 L108 14 L116 24 V36 H132 V22 H146 V36 H160 C170 30 180 30 190 36 H238"/></svg>
+ <p id="lmsg">Drawing Narsipatnam…</p>
+ <div id="err"></div>
+</div></div>
+
+<header class="ui">
+ <div>
+  <a class="brand" href="#" id="brand">MY <em>Town</em><small>/ Narsipatnam · <span class="te">నర్సీపట్నం</span></small></a>
+  <div class="tagline city">A miniature town on its real street map, moving in real time.</div>
+  <div class="status city" id="status">--:-- IST</div>
+ </div>
+ <div class="hr">
+  <div class="hnav card"><button class="hpl" id="btnPlaces">Places ▾</button><button id="btnAbout">About</button></div>
+  <div class="seg card" role="group" aria-label="Lighting">
+   <button id="btnDay" aria-pressed="true">☀ <span class="t">Day</span></button>
+   <button id="btnNight" aria-pressed="false">☾ <span class="t">Night</span></button>
+  </div>
+  <button class="ib card city" id="btnReset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+ </div>
+</header>
+
+<nav class="ui legend card city" aria-label="Town legend"><h4>Town legend</h4><div id="legend"></div><div class="credit">Map data © OpenStreetMap contributors, via Overture Maps</div></nav>
+
+<aside id="panel" class="ui card city" aria-live="polite">
+ <div class="ptop"><span id="pIdx">01</span><button class="x" id="pClose" aria-label="Close">×</button></div>
+ <div class="pcat" id="pCat"><i></i><span></span></div>
+ <h2 id="pTitle">—</h2>
+ <div class="psub" id="pSub"></div>
+ <div class="pte" id="pTe"></div>
+ <p id="pDesc"></p>
+ <div class="feats" id="pFeats"></div>
+ <div class="loc" id="pLoc"></div>
+ <button class="go" id="pGo">Explore this place →</button>
+ <div class="pnav"><button id="pPrev">← Prev</button><button id="pNext">Next →</button></div>
+</aside>
+
+<aside id="vcard" class="ui card city" aria-live="polite">
+ <div class="ptop"><span id="vKind">Vehicle</span><button class="x" id="vClose" aria-label="Close">×</button></div>
+ <h3 id="vName">—</h3>
+ <div class="plate"><b>IND</b><span id="vPlate">AP 39</span></div>
+ <div class="spd"><strong id="vSpeed">0</strong><span>km/h</span></div>
+ <dl class="vg">
+  <div class="w"><dt>Currently on</dt><dd id="vRoad">—</dd></div>
+  <div class="w"><dt>Route</dt><dd id="vRoute">—</dd></div>
+  <div><dt>On board</dt><dd id="vOcc">—</dd></div>
+  <div><dt>Travelled</dt><dd id="vDist">—</dd></div>
+ </dl>
+ <div class="vact"><button id="vFollow" aria-pressed="false">Follow</button><button id="vNext">Next vehicle →</button></div>
+</aside>
+
+<div class="ui explore city" id="explore">
+ <div class="menu card" id="menu"><h4 id="mhead">Explore the town</h4><div class="mgrid" id="mgrid"></div></div>
+ <button class="cta" id="btnExplore" aria-expanded="false"><span class="dot"></span>Explore the town</button>
+ <div class="hint">Drag to orbit · scroll to zoom · click places and vehicles</div>
+</div>
+<div class="ui zoom card city"><button id="zIn" aria-label="Zoom in">+</button><hr><button id="zOut" aria-label="Zoom out">−</button></div>
+<div id="pins" class="city"></div>
+<div id="hs" class="donly"></div>
+<aside id="callout" class="card donly"><div class="ptop"><span id="coN">1</span><button class="x" id="coClose" aria-label="Close">×</button></div><h4 id="coT">—</h4><p id="coD"></p></aside>
+<button class="dback card donly" id="dBack">← Back to the town</button>
+<main id="detail" aria-live="polite"></main>
+<div id="tip"></div>
+
+<section id="about" aria-label="About">
+ <div class="w">
+  <h2>My <em>Town</em><br>Narsipatnam</h2>
+  <p class="lead">A hand-drawn, living miniature of Narsipatnam, laid out on the town’s real street map.</p>
+  <h3>How to explore</h3>
+  <ul><li>Drag to orbit, scroll or pinch to zoom, right-drag to pan.</li><li>Click a place, a numbered pin or a card in Explore the town (or Places at the top). Explore this place opens its own page with a 3D model you can turn, numbered hotspots, a map of the streets around it and nearby places.</li><li>Click any bus, auto, lorry, jeep or bike for its card; Follow keeps the camera on it. Vehicles drive on the town’s real roads.</li><li>Switch between day and night at the top. Each place has its own address, such as #busstand, that opens it directly.</li></ul>
+  <h3>The map</h3>
+  <p>Roads, the Varaha river, the tanks, land-use plots and about 10,400 building footprints come from OpenStreetMap through the Overture Maps release of November 2026, covering about 3.9 by 4 km around the town centre. Positions of landmarks, shops and services come from the same release. Cinemas, malls, hospitals, temples and offices are drawn on their own mapped building outlines where the map has one; places listed without an outline are given an assumed size. CMR Shopping Mall is not in the data; it is placed from local knowledge on the main road beside the bus station, so its exact building may differ. Building heights are not in the data, so they are drawn at one to three storeys; vertical scale is exaggerated. Each landmark’s own model is stylised and slightly enlarged.</p>
+  <h3>The facts</h3>
+  <p>Descriptions are general knowledge about the town and have not been checked against published sources; figures marked “about” are approximate. Distances and areas are measured on the map data.</p>
+  <h3>Credits</h3>
+  <p>Map data © OpenStreetMap contributors (ODbL), via Overture Maps Foundation. Built with Three.js in one page.</p>
+  <button class="btn" id="aboutClose">← Back</button>
+ </div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+<script>
+setTimeout(()=>{if(!window.__ok){const e=document.getElementById('err');if(e&&!e.textContent)e.textContent='The 3D engine did not load. Check the connection and reload.'}},15000);
+</script>
+</body>
+</html>
