@@ -344,6 +344,13 @@ const GEN={
   b.cyl(0,.6,Math.min(D/2-.3,mz+mdp/2+.8),.07,FH*1.8,'sun',{seg:6});lsign(g,l,0,.6+FH*.45,mz+mdp/2+.05,Math.min(mw*.9,FH*2.6));
   if(!city)crowd(b,l,5,W*.6,D/2+.3);
   return [{p:[0,top+1,sz],t:'Tower',d:'A tiered tower over the sanctum, stylised in this model.'},{p:[0,FH*.75+1,mz],t:'Hall',d:'The pillared hall in front of the shrine, where devotees gather.'},{p:[0,FH*1.8+.8,Math.min(D/2-.3,mz+mdp/2+.8)],t:'Flagstaff',d:'The flag mast on the axis of the shrine.'}]},
+ junction(b,g,W,D,FH,l,city){const r=Math.min(W,D)/2;
+  b.cyl(0,0,0,r*.62,.28,'stoneD',{seg:28});b.cyl(0,.28,0,r*.55,.05,'grass',{seg:28,edges:false});b.cyl(0,.33,0,r*.3,.04,'sand',{seg:20,edges:false});
+  b.box(0,.33,0,1.1,.5,1.1,'stone');b.box(0,.83,0,.7,FH*1.5,.7,'cream');b.box(0,.83+FH*1.5,0,.95,.22,.95,'red');
+  for(let i=0;i<8;i++){const a=i/8*TAU;b.box(Math.cos(a)*r*.45,.33,Math.sin(a)*r*.45,.35,.35,.35,i%2?'leaf':'leafD',{edges:false})}
+  const sx=r*.38,sz=r*.38;b.cyl(sx,.33,sz,.07,FH*1.1,'steel',{seg:6});b.cyl(-sx,.33,sz,.07,FH*1.1,'steel',{seg:6});lsign(g,l,0,.33+FH*1.1+FH*.25,sz+.05,FH*1.9);
+  if(!city)for(let i=0;i<5;i++){const a=R(0,TAU);person(b,Math.cos(a)*(r*.72),Math.sin(a)*(r*.72),0)}
+  return [{p:[0,.83+FH*1.5+.6,0],t:'Traffic island',d:'A raised island marks the middle of the crossing. Its exact look is not in the map data, so the pillar and planting here are drawn.'},{p:[0,.33+FH*1.35,sz],t:'Signboard',d:'The name of the junction, as people in town call it.'},{p:[r*.7,.4,-r*.2],t:'Four ways',d:'The main road runs through, and the Narsipatnam – Lambasingi road leaves it here for the ghat road up to Lambasingi and Chintapalli.'}]},
  park(b,g,W,D,FH,l,city){const ts=2.8/l.md;b.box(0,0,0,W,.12,D,'grass',{soft:true});b.box(0,.12,0,W,.02,1,'sand',{edges:false});b.box(0,.12,0,1,.02,D,'sand',{edges:false});
   b.cyl(0,.12,0,1.6,.3,'stone',{seg:16});b.box(0,.42,0,.6,FH*.5,.6,'stone');
   const n=Math.floor((W+D)/2.2);for(let i=0;i<n;i++){const a=i/n*TAU;tree(b,Math.cos(a)*(W/2-1.2),Math.sin(a)*(D/2-1.2),.12,ts,i%3?'leaf':'leafD')}
@@ -387,13 +394,14 @@ function genText(l,w){const real=l.fp.real;
   school:{tag:'Classes and a busy playground',feats:['Classroom block','Playground'],desc:`${l.sub} ${w}.`,intro:`${l.name} is ${/^[AEIOU]/i.test(l.sub)?'an':'a'} ${/^English/.test(l.sub)?l.sub:l.sub.charAt(0).toLowerCase()+l.sub.slice(1)} ${w}.`,about:[['School day','Mornings start with assembly; the gates fill with school buses, autos and bicycles at opening and closing time.']]},
   college:{tag:'Studies close to home',feats:['College block','Grounds'],desc:`${l.sub} ${w}.`,intro:`${l.name} is ${/^[AEIOU]/i.test(l.sub)?'an':'a'} ${/^English/.test(l.sub)?l.sub:l.sub.charAt(0).toLowerCase()+l.sub.slice(1)} ${w}.`,about:[['Who studies here','Students come from the town and the villages around it, including the hill villages up the ghat road.']]},
   temple:{tag:'Bells at dawn and dusk',feats:['Tower','Hall','Flagstaff'],desc:`A temple ${w}.`,intro:`${l.name} stands ${w}.`,about:[['Visiting','Mornings and evenings are the busiest times, with special pujas and crowds on festival days.']]},
+  junction:{tag:'One of the town’s main crossings',feats:['Traffic island','Signboard','Four ways'],desc:`The junction where the Lambasingi road meets the main road, ${w}.`,intro:`${l.name} is the crossing where the Narsipatnam – Lambasingi road meets the main road, ${w}. Banks, finance offices and clinics line the corners.`,about:[['Getting around','Autos, jeeps and buses heading for the ghat road to Lambasingi and Chintapalli turn off the main road here.']]},
   park:{tag:'Green space in the north of town',feats:['Paths','Shade trees','Benches'],desc:`A public park ${w}.`,intro:`${l.name} is a public park ${w}, near the Government Hospital and the police station.`,about:[]},
   fuel:{tag:'Fuel by the bus station',feats:['Pumps','Canopy','Price board'],desc:`A Hindustan Petroleum fuel station ${w}.`,intro:`A Hindustan Petroleum fuel station ${w}, used by the buses, autos and two-wheelers around the bus station.`,about:[]},
   food:{tag:'Fried chicken on the main road',feats:['Counter','Signboard'],desc:`A KFC outlet ${w}.`,intro:`A KFC outlet ${w}, on the same stretch as More Supermarket and Trends.`,about:[]},
   store:{tag:l.tag||'Everyday shopping',feats:['Shopfront','Signboard'],desc:`${l.sub} ${w}.`,intro:`${l.name} is a ${l.sub.toLowerCase()} ${w}.`,about:[]},
   hotel:{tag:'A bed near the buses',feats:['Rooms','Balconies','Rooftop sign'],desc:`A hotel ${w}.`,intro:`${l.name} is a hotel ${w}, a short walk from the buses.`,about:[]}
  }[l.type];
- return {tagline:T.tag,feats:T.feats,desc:T.desc,intro:T.intro,about:[...T.about,...(l.extra||[]),board],posNote:l.approx?'Approximate position, from local knowledge: on the main road beside the RTC bus station.':real?'Position and footprint come from OpenStreetMap.':'Position comes from a map listing; the building outline is not in the data.'}}
+ return {tagline:T.tag,feats:T.feats,desc:T.desc,intro:T.intro,about:[...T.about,...(l.extra||[]),l.board||board],posNote:l.pn||(l.approx?'Approximate position, from local knowledge: on the main road beside the RTC bus station.':real?'Position and footprint come from OpenStreetMap.':'Position comes from a map listing; the building outline is not in the data.')}}
 const NB3=[['Neighbours','KFC and Trends stand within about 30 m of each other on the main road.']];
 const GL=[
  ['pvr','PVR Sri Kanya','PVR New Sri Kanya Cinema Complex','శ్రీ కన్య','cinema','cinema',[16.6,-10.4],{sn:'PVR · SRI KANYA',sg:['#292929','#F4E3A2'],pri:2}],
@@ -433,6 +441,7 @@ const GL=[
  ['kanyaka','Kanyaka Parameswari Temple','Temple of the goddess Kanyaka Parameswari','కన్యకా పరమేశ్వరి ఆలయం','cultural','temple',[-9.4,-39.3],{sn:'KANYAKA PARAMESWARI TEMPLE',sg:['#E8914A','#FFFDF7'],pri:2,extra:[['The goddess','Kanyaka Parameswari, also called Vasavi, is the patron goddess of the Arya Vysya community; her temples are found in most Andhra towns.']]}],
  ['durga','Sri Kanakadurga Temple','Temple at the main junction','శ్రీ కనకదుర్గ ఆలయం','cultural','temple',[15.5,-12.8],{sn:'SRI KANAKADURGA TEMPLE',sg:['#E8914A','#FFFDF7'],pri:2,extra:[['Where','At one of the town’s main junctions, where the Saradanagar road leaves the main road beside the RTC complex.'],['The junction','The main road here is four lanes with a centre divider. Buses turning in and out of the RTC complex, autos and two-wheelers all meet at this corner.']]}],
  ['venkat','Sri Venkateswara Swamy Temple','Temple','శ్రీ వేంకటేశ్వర స్వామి ఆలయం','cultural','temple',[-17.2,-34.8],{sn:'SRI VENKATESWARA SWAMY TEMPLE',sg:['#E8914A','#FFFDF7'],pri:1,def:[.9,.8]}],
+ ['abids','Abids Centre','Main junction','అబిడ్స్ సెంటర్','public','junction',[-18.4,-28.5],{sn:'ABIDS CENTRE',sg:['#2b4fa0','#FFFDF7'],pri:2,fix:[1.2,1.2,0],board:['On the board','The junction comes from the road network in the map data; the traffic island, pillar and signboard are drawn.'],pn:'Position: where the Narsipatnam – Lambasingi road meets the main road in the map data.'}],
  ['park','Ruttala Lachapatrudu Park','Public park','','nature','park',[-12.2,-63.8],{sn:'RUTTALA LACHAPATRUDU PARK',sg:['#8EAD83','#13301a'],pri:1,def:[1.8,1.3]}],
  ['hp','HP fuel station','Hindustan Petroleum fuel station','','transport','fuel',[16.7,-14.5],{sn:'HP · PETROL',sg:['#2b4fa0','#FFFDF7'],pri:1}],
 ];
