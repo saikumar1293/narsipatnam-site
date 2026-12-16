@@ -23,6 +23,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const M=20;/* metres per unit */
 const [OLAT,OLON]=DATA.origin;const KX=Math.cos(OLAT*PI/180)*111320/M,KZ=110540/M;
 const toLL=(x,z)=>[OLAT-z/KZ,OLON+x/KX];
+const llq=(x,z)=>{const [a,o]=toLL(x,z);return a.toFixed(6)+','+o.toFixed(6)};
+const gmDir=(x,z)=>'https://www.google.com/maps/dir/?api=1&destination='+llq(x,z),gmView=(x,z)=>'https://www.google.com/maps/search/?api=1&query='+llq(x,z);
 
 /* ---------- renderer ---------- */
 const canvas=$('scene');let renderer;
@@ -231,6 +233,7 @@ function vehicleModel(k){const b=new Builder(),c=new THREE.Group();
  else if(k==='auto'){b.box(0,.25,0,1.1,.7,1.7,'green');b.box(0,.95,-.1,1.1,.7,1.3,'yellow',{soft:true});b.box(0,1.65,-.1,1.15,.12,1.5,'ink',{edges:false});wheel(b,0,.7,.25);wheel(b,.5,-.55,.25);wheel(b,-.5,-.55,.25)}
  else if(k==='lorry'){b.box(0,.4,1.5,1.6,1.4,1.2,'sky');b.box(0,1.2,2.12,1.4,.45,.05,'win',{edges:false});b.box(0,.4,-.7,1.6,.6,3.2,'wood');b.box(0,1,-.7,1.5,.9,3.1,'cane',{soft:true});for(const z of[1.4,-1.6]){wheel(b,.75,z,.36);wheel(b,-.75,z,.36)}}
  else if(k==='bike'){b.box(0,.3,0,.25,.45,1.1,pick(['ink','red','blue']));person(b,0,-.1,.5,pick(['shirt1','shirt2','shirt3','shirt5']));wheel(b,0,.45,.25,.12);wheel(b,0,-.45,.25,.12)}
+ else if(k==='car'){const col=pick(['white','white','red','blue','steel','sky','ink']);b.box(0,.3,0,1.3,.55,2.4,col);b.box(0,.85,-.1,1.2,.5,1.3,col);b.box(0,.9,.56,1.15,.36,.05,'win',{edges:false});b.box(0,.9,-.76,1.15,.36,.05,'win',{edges:false});for(const z of[.75,-.75]){wheel(b,.62,z,.28);wheel(b,-.62,z,.28)}}
  else if(k==='jeep'){b.box(0,.35,0,1.3,.8,2.3,'white');b.box(0,1.15,-.25,1.25,.7,1.5,'leafD');b.box(0,1.25,.52,1.2,.4,.05,'win',{edges:false});for(const z of[.75,-.75]){wheel(b,.6,z,.3);wheel(b,-.6,z,.3)}}
  b.build(c);return c}
 
@@ -428,7 +431,7 @@ const GL=[
  ['krishnaveni','Krishnaveni English Medium School','English-medium school','','education','school',[11.2,16.1],{sn:'KRISHNAVENI E.M. SCHOOL',sg:['#2b4fa0','#FFFDF7'],pri:1}],
  ['prathibha','Prathibha School','School','','education','school',[7.0,-4.2],{sn:'PRATHIBHA SCHOOL',sg:['#E8914A','#FFFDF7'],pri:1}],
  ['kanyaka','Kanyaka Parameswari Temple','Temple of the goddess Kanyaka Parameswari','కన్యకా పరమేశ్వరి ఆలయం','cultural','temple',[-9.4,-39.3],{sn:'KANYAKA PARAMESWARI TEMPLE',sg:['#E8914A','#FFFDF7'],pri:2,extra:[['The goddess','Kanyaka Parameswari, also called Vasavi, is the patron goddess of the Arya Vysya community; her temples are found in most Andhra towns.']]}],
- ['durga','Durga Devi Temple','Temple by the bus station','దుర్గాదేవి ఆలయం','cultural','temple',[15.5,-12.8],{sn:'DURGA DEVI TEMPLE',sg:['#E8914A','#FFFDF7'],pri:1}],
+ ['durga','Sri Kanakadurga Temple','Temple at the main junction','శ్రీ కనకదుర్గ ఆలయం','cultural','temple',[15.5,-12.8],{sn:'SRI KANAKADURGA TEMPLE',sg:['#E8914A','#FFFDF7'],pri:2,extra:[['Where','At one of the town’s main junctions, where the Saradanagar road leaves the main road beside the RTC complex.'],['The junction','The main road here is four lanes with a centre divider. Buses turning in and out of the RTC complex, autos and two-wheelers all meet at this corner.']]}],
  ['venkat','Sri Venkateswara Swamy Temple','Temple','శ్రీ వేంకటేశ్వర స్వామి ఆలయం','cultural','temple',[-17.2,-34.8],{sn:'SRI VENKATESWARA SWAMY TEMPLE',sg:['#E8914A','#FFFDF7'],pri:1,def:[.9,.8]}],
  ['park','Ruttala Lachapatrudu Park','Public park','','nature','park',[-12.2,-63.8],{sn:'RUTTALA LACHAPATRUDU PARK',sg:['#8EAD83','#13301a'],pri:1,def:[1.8,1.3]}],
  ['hp','HP fuel station','Hindustan Petroleum fuel station','','transport','fuel',[16.7,-14.5],{sn:'HP · PETROL',sg:['#2b4fa0','#FFFDF7'],pri:1}],
@@ -469,12 +472,21 @@ for(const l of DATA.landuse){const s=new THREE.Shape(V(l.p).map(p=>new THREE.Vec
 /* roads */
 const RW={primary:1.6,secondary:1.3,tertiary:1.05,residential:.6,unclassified:.6,unknown:.5,service:.45,track:.45};
 const MAJOR=new Set(['primary','secondary','tertiary']);
+const MAINR='Narsipatnam - Tallapalem Road',rwOf=r=>r.n===MAINR?1.9:(RW[r.c]||.5);
 {const groups={};
- const SW=[];for(const r of DATA.roads){const pts=V(r.p);const w=RW[r.c]||.5;const key=r.n||r.c;(groups[key]||(groups[key]={n:r.n,c:r.c,g:[]})).g.push(ribbon(pts,w,MAJOR.has(r.c)?.07:.05));if(MAJOR.has(r.c))SW.push(ribbon(pts,w+.7,.04));
+ const SW=[];for(const r of DATA.roads){const pts=V(r.p);const w=rwOf(r);const key=r.n||r.c;(groups[key]||(groups[key]={n:r.n,c:r.c,g:[]})).g.push(ribbon(pts,w,MAJOR.has(r.c)?.07:.05));if(MAJOR.has(r.c))SW.push(ribbon(pts,w+.7,.04));
   for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=a.distanceTo(b)||1;for(let t=0;t<=L;t+=1)mark(a.x+(b.x-a.x)*t/L,a.z+(b.z-a.z)*t/L,w>1?1:0,2)}}
  {const m=new THREE.Mesh(mergeGeometries(SW),MAT.sidewalk);m.receiveShadow=true;town.add(m);town.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,1),faintMat))}
  for(const k in groups){const G=groups[k];const geo=mergeGeometries(G.g);const m=new THREE.Mesh(geo,MAT[MAJOR.has(G.c)?'road':'roadL']);m.receiveShadow=true;m.userData={road:G.n||({residential:'Residential street',unknown:'Street',unclassified:'Lane',service:'Service lane',track:'Track'}[G.c]||'Road')};town.add(m);if(G.n)pickMeshes.push(m);
   town.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,1),MAJOR.has(G.c)?softMat:faintMat))}}
+/* main road: four lanes, raised median with a planted strip, dashed lane lines */
+{const KB=[],GR=[],DS=[];const bx=(arr,x,y,z,w,h,l,a)=>{const g=new THREE.BoxGeometry(w,h,l);g.rotateY(a);g.translate(x,y+h/2,z);arr.push(g)};
+ for(const r of DATA.roads){if(r.n!==MAINR)continue;const P=V(r.p);
+  for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz);if(L<.05)continue;const a=Math.atan2(dx,dz),ux=dx/L,uz=dz/L,nx=uz,nz=-ux;
+   bx(KB,(A.x+B.x)/2,.07,(A.z+B.z)/2,.16,.09,L+.02,a);bx(GR,(A.x+B.x)/2,.16,(A.z+B.z)/2,.09,.02,L,a);
+   for(let t=.25;t<L-.2;t+=.7)for(const o of[-.47,.47]){const cx=A.x+ux*(t+.15)+nx*o,cz=A.z+uz*(t+.15)+nz*o;bx(DS,cx,.07,cz,.045,.012,.3,a)}}}
+ const add=(arr,m)=>{if(!arr.length)return;const me=new THREE.Mesh(mergeGeometries(arr),MAT[m]);me.receiveShadow=true;me.userData={road:'Main road (Narsipatnam – Tallapalem Road)'};town.add(me);return me};
+ const k=add(KB,'stoneD');if(k)town.add(new THREE.LineSegments(new THREE.EdgesGeometry(k.geometry,30),faintMat));add(GR,'grass');add(DS,'dash')}
 /* buildings: instanced boxes from the real footprints */
 const PAST=['#FFFDF7','#FFFDF7','#FFFDF7','#F2E3B5','#F2E3B5','#E3A58C','#A9C8DA','#BFD8C2','#C9BEDB','#E7C96D','#F6D7C3','#FFFDF7'];
 const SPECIAL={1:'#F2E3B5',2:'#FFFDF7',3:'#E7C96D',4:'#BFD8C2',5:'#A9C8DA'};
@@ -527,16 +539,16 @@ const CLOUDG=new THREE.IcosahedronGeometry(.5,3);const clouds=[];for(let i=0;i<6
 /* ---------- traffic on the real road network ---------- */
 const SEG=[],NODES=new Map();const key=p=>p.x.toFixed(1)+','+p.z.toFixed(1);
 for(const r of DATA.roads){const pts=V(r.p,.1);if(pts.length<2)continue;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));if(L[L.length-1]<.5)continue;
- const s={pts,L,len:L[L.length-1],c:r.c,n:r.n,w:RW[r.c]||.5,a:key(pts[0]),b:key(pts[pts.length-1])};SEG.push(s);for(const k of [s.a,s.b]){if(!NODES.has(k))NODES.set(k,[]);NODES.get(k).push(s)}}
+ const s={pts,L,len:L[L.length-1],c:r.c,n:r.n,w:rwOf(r),four:r.n===MAINR,a:key(pts[0]),b:key(pts[pts.length-1])};SEG.push(s);for(const k of [s.a,s.b]){if(!NODES.has(k))NODES.set(k,[]);NODES.get(k).push(s)}}
 const RANK={primary:6,secondary:5,tertiary:4,unclassified:1.2,residential:1,unknown:.8,service:.3,track:.2};
-const KIND={bus:{n:'Town bus',sp:2.6,major:true,occ:[20,58]},ghatbus:{n:'Ghat bus',sp:2.3,major:true,occ:[25,55]},auto:{n:'Auto-rickshaw',sp:2.4,occ:[1,6]},lorry:{n:'Sugarcane lorry',sp:2,major:true,occ:[1,2]},bike:{n:'Motorbike',sp:3,occ:[1,3]},jeep:{n:'Hill jeep',sp:2.2,major:true,occ:[4,12]}};
-const ROUTES={bus:['Narsipatnam ⇄ Visakhapatnam','Narsipatnam ⇄ Anakapalli','Narsipatnam ⇄ Tuni'],ghatbus:['Narsipatnam ⇄ Chintapalli via Lambasingi'],auto:['Bus station ⇄ Balighattam','Share auto · town loop','Bazaar ⇄ hospital'],lorry:['Fields ⇄ jaggery market'],bike:['Local'],jeep:['Narsipatnam ⇄ Lambasingi']};
+const KIND={bus:{n:'Town bus',sp:2.6,major:true,occ:[20,58]},ghatbus:{n:'Ghat bus',sp:2.3,major:true,occ:[25,55]},auto:{n:'Auto-rickshaw',sp:2.4,occ:[1,6]},lorry:{n:'Sugarcane lorry',sp:2,major:true,occ:[1,2]},bike:{n:'Motorbike',sp:3,occ:[1,3]},jeep:{n:'Hill jeep',sp:2.2,major:true,occ:[4,12]},car:{n:'Car',sp:2.8,occ:[1,5]}};
+const ROUTES={bus:['Narsipatnam ⇄ Visakhapatnam','Narsipatnam ⇄ Anakapalli','Narsipatnam ⇄ Tuni'],ghatbus:['Narsipatnam ⇄ Chintapalli via Lambasingi'],auto:['Bus station ⇄ Balighattam','Share auto · town loop','Bazaar ⇄ hospital'],lorry:['Fields ⇄ jaggery market'],bike:['Local'],jeep:['Narsipatnam ⇄ Lambasingi'],car:['Local','Narsipatnam ⇄ Visakhapatnam','Narsipatnam ⇄ Anakapalli']};
 const VEH=[];const LETTERS='ABCDEFGHJKLMNPRSTUVWXYZ';
 const majorSegs=SEG.filter(s=>MAJOR.has(s.c)&&s.len>3),allSegs=SEG.filter(s=>s.len>2&&s.c!=='track');
 function spawn(k){const g=vehicleModel(k);g.scale.setScalar(.22);const i=VEH.length;g.traverse(o=>{o.userData={veh:i};o.castShadow=false});town.add(g);
  const seg=pick(KIND[k].major?majorSegs:rnd()<.6?majorSegs:allSegs);
- VEH.push({k,g,seg,s:R(0,seg.len),dir:rnd()<.5?1:-1,sp:KIND[k].sp*R(.85,1.15),cur:0,plate:`AP 39 ${pick(LETTERS)}${pick(LETTERS)} ${1000+Math.floor(rnd()*9000)}`,route:pick(ROUTES[k]),occ:Math.round(R(...KIND[k].occ)),dist:R(2,40)})}
-[['bus',6],['ghatbus',2],['auto',14],['lorry',4],['bike',18],['jeep',3]].forEach(([k,n])=>{for(let i=0;i<n;i++)spawn(k)});
+ VEH.push({k,g,seg,s:R(0,seg.len),dir:rnd()<.5?1:-1,sp:KIND[k].sp*R(.85,1.15),cur:0,lane:rnd()<.5?0:1,plate:`AP 39 ${pick(LETTERS)}${pick(LETTERS)} ${1000+Math.floor(rnd()*9000)}`,route:pick(ROUTES[k]),occ:Math.round(R(...KIND[k].occ)),dist:R(2,40)})}
+[['bus',10],['ghatbus',3],['auto',30],['lorry',6],['bike',40],['jeep',5],['car',24]].forEach(([k,n])=>{for(let i=0;i<n;i++)spawn(k)});
 const _a=new THREE.Vector3();
 function nextSeg(v,node){const opts=(NODES.get(node)||[]).filter(s=>s!==v.seg&&(!KIND[v.k].major||RANK[s.c]>=1));if(!opts.length)return null;
  let tot=0;const w=opts.map(s=>{const x=(RANK[s.c]||.5)*(s.n&&s.n===v.seg.n?3:1);tot+=x;return x});let r=rnd()*tot;for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[0]}
@@ -547,7 +559,7 @@ function stepVehicles(dt){
    if(!n){v.dir*=-1;v.s=v.dir>0?over:v.seg.len-over}else{v.seg=n;if(n.a===node){v.dir=1;v.s=Math.min(over,n.len)}else{v.dir=-1;v.s=Math.max(n.len-over,0)}}}
   const p=v.seg;let lo=0,hi=p.L.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p.L[m]<=v.s)lo=m;else hi=m}
   const t=(v.s-p.L[lo])/((p.L[hi]-p.L[lo])||1),A=p.pts[lo],B=p.pts[hi];_a.lerpVectors(A,B,t);
-  const fx=(B.x-A.x)*v.dir,fz=(B.z-A.z)*v.dir,l=Math.hypot(fx,fz)||1,off=Math.max(p.w*.25,.12);
+  const fx=(B.x-A.x)*v.dir,fz=(B.z-A.z)*v.dir,l=Math.hypot(fx,fz)||1,off=p.four?(v.lane?.7:.28):Math.max(p.w*.25,.12);
   v.g.position.set(_a.x+fz/l*off,.08,_a.z-fx/l*off);v.g.rotation.y=Math.atan2(fx,fz)}}
 
 /* ---------- day / night ---------- */
@@ -585,10 +597,10 @@ const carded=()=>document.body.classList.toggle('carded',!!(sel||selV));
 function highlight(){const ink=night?INK_N:INK_D;for(const m of [lineMat,softMat,faintMat])m.color.copy(ink);
  for(const l of LANDMARKS){const on=sel===l||(!!catF&&l.cat===catF);l.lm.color.copy(on?HILITE:ink);l.lm.opacity=on?1:.78}
  pinEls.forEach(p=>{const l=LM[p.dataset.id];p.classList.toggle('dim',(!!catF&&l.cat!==catF)||(!!sel&&sel!==l));p.classList.toggle('hot',sel===l)})}
-function select(l,doFly=true){closeVehicle();sel=l;const c=CATS[l.cat];
+function select(l,doFly=true){closeVehicle();if(typeof qAt!=='undefined'&&qAt){qAt=null;$('qpin').classList.remove('show')}sel=l;const c=CATS[l.cat];
  $('pIdx').textContent=`${String(l.i+1).padStart(2,'0')} / ${N}`;$('pCat').querySelector('i').style.background=c.c;$('pCat').querySelector('span').textContent=c.n;
  $('pTitle').textContent=l.name;$('pSub').textContent=l.sub;$('pTe').textContent=l.te;$('pDesc').textContent=l.desc;
- $('pFeats').innerHTML=l.feats.map(f=>`<span>${f}</span>`).join('');const [la,lo]=toLL(...l.pos);$('pLoc').textContent=`≈ ${la.toFixed(4)}° N · ${lo.toFixed(4)}° E`;
+ $('pFeats').innerHTML=l.feats.map(f=>`<span>${f}</span>`).join('');const [la,lo]=toLL(...l.pos);$('pDir').href=gmDir(...l.pos);$('pGm').href=gmView(...l.pos);$('pLoc').textContent=`≈ ${la.toFixed(4)}° N · ${lo.toFixed(4)}° E`;
  panel.classList.add('show');toggleMenu(false);highlight();carded();if(doFly)flyTo(viewOf(l))}
 function deselect(){if(!sel)return;sel=null;panel.classList.remove('show');highlight();carded()}
 function toggleMenu(o){const ex=$('explore'),open=o??!ex.classList.contains('open');ex.classList.toggle('open',open);$('btnExplore').setAttribute('aria-expanded',open)}
@@ -629,6 +641,32 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down||movi
  let t='';if(u){if(u.veh!==undefined)t=KIND[VEH[u.veh].k].n;else if(u.lm)t=LM[u.lm].name;else if(u.road)t=u.road}
  canvas.style.cursor=u&&(u.veh!==undefined||u.lm)?'pointer':'';tip.textContent=t;tip.style.opacity=t?1:0;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'});
 canvas.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* ---------- search ---------- */
+const norm=t=>(t||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}\p{M} ]/gu,' ').replace(/\s+/g,' ').trim();
+const SIDX=LANDMARKS.map(l=>({l,name:l.name,sub:l.sub,c:CATS[l.cat].c,hay:norm([l.name,l.sub,l.te,CATS[l.cat].n,l.type,l.tagline,l.id].join(' '))}));
+{const seen=new Set(LANDMARKS.map(l=>norm(l.name)));for(const [x,z,n,c] of DATA.places){if(!n)continue;const k=norm(n);if(!k||seen.has(k))continue;seen.add(k);const sub=(c||'place').replace(/_/g,' ');SIDX.push({x,z,name:n.trim(),sub:sub[0].toUpperCase()+sub.slice(1),c:'#B9B1A0',hay:norm(n+' '+sub)})}}
+const qIn=$('q'),qRes=$('qres'),qPin=$('qpin');let qHits=[],qSel=-1,qAt=null;
+function qSearch(){const t=norm(qIn.value);if(!t){qRes.hidden=true;qHits=[];return}const terms=t.split(' ');
+ qHits=SIDX.map(r=>{if(!terms.every(w=>r.hay.includes(w)))return null;const n=norm(r.name);return [r,(n.startsWith(t)?0:n.includes(t)?1:2)+(r.l?0:3)]}).filter(Boolean).sort((a,b)=>a[1]-b[1]||a[0].name.localeCompare(b[0].name)).slice(0,9).map(a=>a[0]);
+ qSel=qHits.length?0:-1;
+ qRes.innerHTML=qHits.length?qHits.map((r,i)=>`<button role="option" data-i="${i}" class="${i===qSel?'on':''}"><i style="background:${r.c}"></i><span><b>${esc(r.name)}</b><small>${esc(r.sub)}${r.l?'':' · from the map'}</small></span></button>`).join(''):`<div class="qnone">No match. Try “hospital”, “bank”, “school” or a shop’s name.</div>`;qRes.hidden=false}
+function qGo(r){if(!r)return;qRes.hidden=true;qIn.value=r.name;qIn.blur();qAt=null;qPin.classList.remove('show');
+ if(MODE!=='city')go('');
+ if(r.l){select(r.l);return}
+ deselect();closeVehicle();const off=camera.position.clone().sub(controls.target),len=off.length();
+ flyTo({t:new THREE.Vector3(r.x,0,r.z),r:Math.min(len,40),phi:Math.min(Math.acos(off.y/len),.95),th:Math.atan2(off.x,off.z)},1.2);
+ qAt={x:r.x,z:r.z};qPin.querySelector('span').textContent=r.name;qPin.querySelector('a').href=gmDir(r.x,r.z);qPin.classList.add('show')}
+qIn.addEventListener('input',qSearch);qIn.addEventListener('focus',()=>{if(qIn.value)qSearch()});
+qIn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!qHits.length)return;qSel=(qSel+(e.key==='ArrowDown'?1:-1)+qHits.length)%qHits.length;[...qRes.children].forEach((b,i)=>b.classList.toggle('on',i===qSel));qRes.children[qSel].scrollIntoView({block:'nearest'})}
+ else if(e.key==='Enter'){e.preventDefault();qGo(qHits[Math.max(0,qSel)])}else if(e.key==='Escape'){e.stopPropagation();qIn.value='';qRes.hidden=true;qIn.blur()}});
+qRes.addEventListener('pointerdown',e=>e.preventDefault());
+qRes.addEventListener('click',e=>{const b=e.target.closest('button');if(b)qGo(qHits[+b.dataset.i])});
+qIn.addEventListener('blur',()=>setTimeout(()=>qRes.hidden=true,120));
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==qIn&&MODE==='city'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();qIn.focus()}});
+qPin.querySelector('.x').onclick=()=>{qAt=null;qPin.classList.remove('show')};
+const _qv=new THREE.Vector3();
+function updQ(){if(!qAt)return;const [x,y,off]=project(_qv.set(qAt.x,.6,qAt.z),camera);qPin.style.transform=`translate3d(${x}px,${y}px,0)`;qPin.style.visibility=off?'hidden':''}
 
 /* ---------- map-style navigation (city) ----------
    drag = grab the ground and move it (the point under the finger stays under it), with inertia
@@ -718,6 +756,7 @@ function renderDetail(l,keepScroll){const c=CATS[l.cat],D=diorama(l),[la,lo]=toL
  $('detail').innerHTML=`<div class="k"><i style="background:${c.c}"></i>${String(l.i+1).padStart(2,'0')} / ${N} · ${c.n}</div>
  <h1>${esc(l.name)}</h1><div class="tag">${esc(l.tagline)}</div><div class="tel">${esc(l.te)}</div>
  <p class="lead">${esc(l.intro)}</p>
+ <div class="dirs"><a class="dbtn pri" href="${gmDir(...l.pos)}" target="_blank" rel="noopener">↗ Directions</a><a class="dbtn" href="${gmView(...l.pos)}" target="_blank" rel="noopener">Open in Google Maps</a></div>
  <div class="kf" style="margin-top:22px">${kf.map(k=>`<div><strong>${k[0]}</strong><span>${k[1]}</span></div>`).join('')}</div>
  <h3>About</h3>${l.about.map(a=>`<h5>${esc(a[0])}</h5><p>${esc(a[1])}</p>`).join('')}
  ${l.timeline?`<h3>Timeline</h3><ol class="tl">${l.timeline.map(t=>`<li><b>${esc(t[0])}</b><span>${esc(t[1])}</span></li>`).join('')}</ol>`:''}
@@ -773,7 +812,7 @@ const clock=new THREE.Clock();
 let fAcc=0,fN=0,PR=renderer.getPixelRatio();
 function loop(now){const raw=clock.getDelta(),dt=Math.min(raw,.05);stepFly(now);
  fAcc+=raw;if(++fN===90){const avg=fAcc/fN;fAcc=0;fN=0;if(avg>.026&&PR>1&&!document.hidden){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);setOffsets()}}
- if(MODE==='city'){for(const c of clouds){c.position.x+=dt*1.6;if(c.position.x>140)c.position.x=-140}stepVehicles(dt);if(selV&&follow&&!fly){const off=camera.position.clone().sub(controls.target);controls.target.lerp(selV.g.position,.12);camera.position.copy(controls.target).add(off)}stepNav(dt);controls.update();updatePins();updateVCard();renderer.render(scene,camera)}
+ if(MODE==='city'){for(const c of clouds){c.position.x+=dt*1.6;if(c.position.x>140)c.position.x=-140}stepVehicles(dt);if(selV&&follow&&!fly){const off=camera.position.clone().sub(controls.target);controls.target.lerp(selV.g.position,.12);camera.position.copy(controls.target).add(off)}stepNav(dt);controls.update();updatePins();updQ();updateVCard();renderer.render(scene,camera)}
  else{dcontrols.update();dcam.updateMatrixWorld();updatePins();renderer.render(dScene,dcam)}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
