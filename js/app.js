@@ -251,10 +251,10 @@ const LANDMARKS=[
  feats:['Bridge','Sand banks','Bathing ghats'],tagline:'Down from the hills, past the town',
  intro:'On the real map the Varaha enters the board from the west, swings south past Balighattam and leaves to the south. A road bridge carries traffic across it near the temple.',
  about:[['Through the year','After the south-west monsoon the river runs wide and brown; by summer it shrinks to channels between sand banks used for washing, grazing and crossing on foot.'],['On the board','The river line comes from OpenStreetMap; its width is drawn at about 60 m.']]},
-{id:'busstand',name:'RTC bus station',sub:'APSRTC bus station and depot',te:'బస్ స్టేషన్',cat:'transport',pos:[13.3,-12.2],h:4,r:55,scale:.34,clear:4.5,
+{id:'busstand',name:'RTC bus station',sub:'APSRTC bus station and depot',te:'బస్ స్టేషన్',cat:'transport',pos:[10.4,-7.7],rot:1.1,h:4,r:55,scale:.34,clear:4.6,
  desc:'The APSRTC bus station, with the depot on the plot next door. Buses leave for the coast and up the ghat road into the Agency.',
  feats:['Covered bays','Depot next door','Ghat services'],tagline:'Where every journey starts',
- intro:'The bus station sits on the main road in the middle of town, beside the APSRTC depot, which the map shows as a walled plot. Buses run to Visakhapatnam, Anakapalli and Tuni on the plains and climb the ghat road to Lambasingi and Chintapalli.',
+ intro:'The RTC complex stands just off the main road in the middle of town, behind the Sri Kanakadurga Temple on the Saradanagar side of the junction, beside the APSRTC depot, which the map shows as a walled plot. Buses run to Visakhapatnam, Anakapalli and Tuni on the plains and climb the ghat road to Lambasingi and Chintapalli.',
  about:[['Busiest at dawn','The first buses bring vegetables and produce in from the villages and take workers and students out to the coast.'],['Around it','The streets around the station are the town’s busiest, with lodges, hotels, banks and cinemas within a few minutes’ walk.']]},
 {id:'bazaar',name:'Main road bazaar',sub:'Shops along the main road',te:'మెయిన్ రోడ్',cat:'shops',pos:[-2,-20],h:3,r:50,
  desc:'The densest cluster of shops on the map: banks, cloth and jewellery shops, mobile stores, pharmacies, hotels and cinemas along the main road.',
@@ -380,7 +380,7 @@ const GEN={
 };
 const dirN=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const fmtM=m=>m<1000?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`;
-function whereOf(p){const dx=p[0]-13.3,dz=p[1]+12.2,m=Math.hypot(dx,dz)*M;if(m<130)return 'right by the bus station';const a=(Math.atan2(dx,-dz)*180/PI+360)%360;return `about ${fmtM(m)} ${dirN[Math.round(a/45)%8]} of the bus station`}
+function whereOf(p){const dx=p[0]-10.4,dz=p[1]+7.7,m=Math.hypot(dx,dz)*M;if(m<130)return 'right by the bus station';const a=(Math.atan2(dx,-dz)*180/PI+360)%360;return `about ${fmtM(m)} ${dirN[Math.round(a/45)%8]} of the bus station`}
 function genText(l,w){const real=l.fp.real;
  const board=l.approx?['On the board','CMR is not in the map data. It is placed from local knowledge on the main road beside the bus station, on a mapped building of about the right size; the exact building may differ.']:l.type==='police'?['On the board','The compound outline comes from OpenStreetMap; the station building, gate and trees inside it are drawn.']:real?['On the board',`The building is drawn on its footprint from OpenStreetMap, about ${l.areaS} m². Its height, colours and details are drawn.`]:['On the board','This place comes from a map listing without a building outline, so its size and shape here are assumed.'];
  const T={
@@ -530,7 +530,7 @@ const FLOOR=.42;
  sc.build(town)}
 /* landmark models in the town */
 for(const l of LANDMARKS){if(l.gen){const f=l.fp,g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=-f.a;g.scale.setScalar(l.md/20);town.add(g);const b=new Builder();GEN[l.type](b,g,l.W,l.D,l.FH,l,true);b.build(g,l.lm,{lm:l.id});g.traverse(o=>{if(o.isMesh)o.userData={lm:l.id}});g.updateMatrixWorld(true);l.h=new THREE.Box3().setFromObject(g).max.y;l.center.set(f.x,l.h*.3,f.z);continue}
- const g=new THREE.Group();g.position.set(l.pos[0],0,l.pos[1]);town.add(g);
+ const g=new THREE.Group();g.position.set(l.pos[0],0,l.pos[1]);g.rotation.y=l.rot||0;town.add(g);
  if(l.scale){const inner=new THREE.Group();inner.scale.setScalar(l.scale);g.add(inner);const b=new Builder();MODELS[l.id](b,inner,true);b.build(inner,l.lm,{lm:l.id});inner.traverse(o=>{if(o.isMesh)o.userData={lm:l.id}})}}
 town.traverse(o=>{if(o.isMesh&&o.userData.lm&&!pickMeshes.includes(o))pickMeshes.push(o)});
 
