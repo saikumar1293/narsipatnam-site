@@ -18,7 +18,7 @@ h = re.sub(r'<script type="importmap">.*?</script>',
 h = h.replace('<script type="module" src="js/app.js"></script>', '<script type="module">\n' + js + '</script>')
 search = ('An interactive 3D miniature of Narsipatnam in Andhra Pradesh, built on the real street map with every road, tank, '
           'river bend and building footprint, drawn in a hand-inked paper style. Orbit the town, switch day and night, follow '
-          'buses and autos, and open a detail page for each of 56 landmarks: temples, cinemas, malls, hospitals, schools and colleges, the police '
+          'buses and autos, and open a detail page for each of 57 landmarks: temples, cinemas, malls, hospitals, schools and colleges, the police '
           'station and the bus station. Like a toy town, diorama or city explorer.')
 h = h.replace('<meta name="theme-color"', f'<meta name="claude:search" content="{search}">\n<meta name="theme-color"')
 h = re.sub(r'<title>.*?</title>', '<title>My town: Narsipatnam</title>', h)

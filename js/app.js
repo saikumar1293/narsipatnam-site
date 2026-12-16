@@ -400,7 +400,7 @@ function genText(l,w){const real=l.fp.real;
   food:{tag:'Fried chicken on the main road',feats:['Counter','Signboard'],desc:`A KFC outlet ${w}.`,intro:`A KFC outlet ${w}, on the same stretch as More Supermarket and Trends.`,about:[]},
   store:{tag:l.tag||'Everyday shopping',feats:['Shopfront','Signboard'],desc:`${l.sub} ${w}.`,intro:`${l.name} is a ${l.sub.toLowerCase()} ${w}.`,about:[]},
   hotel:{tag:'A bed near the buses',feats:['Rooms','Balconies','Rooftop sign'],desc:`A hotel ${w}.`,intro:`${l.name} is a hotel ${w}, a short walk from the buses.`,about:[]}
- }[l.type];
+ }[l.type];if(l.txt)Object.assign(T,l.txt(w));
  return {tagline:T.tag,feats:T.feats,desc:T.desc,intro:T.intro,about:[...T.about,...(l.extra||[]),l.board||board],posNote:l.pn||(l.approx?'Approximate position, from local knowledge: on the main road beside the RTC bus station.':real?'Position and footprint come from OpenStreetMap.':'Position comes from a map listing; the building outline is not in the data.')}}
 const NB3=[['Neighbours','KFC and Trends stand within about 30 m of each other on the main road.']];
 const GL=[
@@ -424,6 +424,7 @@ const GL=[
  ['police','Town Police Station','Narsipatnam Town Police','టౌన్ పోలీస్ స్టేషన్','public','police',[-18.3,-59.9],{st:'పోలీస్ స్టేషన్',sn:'TOWN POLICE STATION',sg:['#3F5E8C','#FFFDF7'],pri:2,areaM:17425}],
  ['post','Head Post Office','Narsipatnam head post office','తపాలా కార్యాలయం','public','post',[10.2,5.5],{st:'తపాలా కార్యాలయం',sn:'HEAD POST OFFICE',sg:['#C9584A','#FFFDF7'],pri:2}],
  ['sbi','State Bank of India','Branch in the Sri Vishnu Tejam Elite building','స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా','public','bank',[52.83,0.52],{sn:'STATE BANK OF INDIA',sg:['#2b4fa0','#FFFDF7'],sn2:'SRI VISHNU TEJAM ELITE',sg2:['#7a2e1b','#F4E3A2'],fl:5,pri:2,fix:[1.4,1.1,0.608],alias:'Sri Vishnu Tejam Elite hotel banquet hall function hall',extra:[['In the same building','Sri Vishnu Tejam Elite, a hotel and banquet venue, shares this five-storey building with the bank.'],['Where','On the main road, directly across from Vivekananda Degree College.']],pn:'Position from local knowledge: on the main road opposite Vivekananda Degree College. The exact footprint may differ.'}],
+ ['vishnutejam','Sri Vishnu Tejam Elite','Hotel and banquet venue','','shops','bank',[52.83,0.52],{shared:'sbi',pinAt:[53.08,0.69],sn:'STATE BANK OF INDIA',sg:['#2b4fa0','#FFFDF7'],sn2:'SRI VISHNU TEJAM ELITE',sg2:['#7a2e1b','#F4E3A2'],fl:5,pri:2,fix:[1.4,1.1,0.608],alias:'hotel banquet hall function hall marriage wedding lodge rooms SBI',txt:w=>({tag:'Rooms and celebrations on the main road',feats:['Five storeys','Signboard'],desc:`A hotel and banquet venue on the main road, opposite Vivekananda Degree College, ${w}.`,intro:`Sri Vishnu Tejam Elite is a hotel and banquet venue on the main road, ${w}, directly across from Vivekananda Degree College. It takes the upper floors of a five-storey building, with the State Bank of India branch below.`,about:[['Functions','The banquet hall is used for weddings, receptions and family functions.']]}),extra:[['In the same building','The State Bank of India branch is on the lower floors of this building.'],['Where','On the main road, directly across from Vivekananda Degree College.']],pn:'Position from local knowledge: on the main road opposite Vivekananda Degree College. The exact footprint may differ.'}],
  ['srisai','Sri Sai Degree College','Degree college','','education','college',[10.1,-15.3],{sn:'SRI SAI DEGREE COLLEGE',sg:['#2b4fa0','#FFFDF7'],pri:2}],
  ['mlas','M.L.A.S. Degree College','Degree college','','education','college',[4.1,-16.3],{sn:'M.L.A.S. DEGREE COLLEGE',sg:['#7a2e1b','#FFFDF7'],pri:2}],
  ['vivek','Vivekananda Degree College','Degree college','','education','college',[50.9,3.3],{sn:'VIVEKANANDA DEGREE COLLEGE',sg:['#E8914A','#FFFDF7'],pri:2,def:[1.2,.9],extra:[['Across the main road','The State Bank of India branch and Sri Vishnu Tejam Elite are in the five-storey building right opposite.']]}],
@@ -454,9 +455,9 @@ const GL=[
  ['ioctuni','Indian Oil Petrol Bunk · Tuni Road','Indian Oil fuel station','పెట్రోల్ బంక్','transport','fuel',[-50.80,81.59],{sn:'INDIANOIL · PETROL',sg:['#E8742A','#1f3a7a'],brand:'Indian Oil',pri:1,fix:[1.0,0.8,1.621],rmx:[6098, 6135]}],
 ];
 for(const [id,name,sub,te,cat,type,pos,x] of GL){const f=x.fix?{x:pos[0],z:pos[1],w:x.fix[0],d:x.fix[1],a:x.fix[2],idx:-1,real:false}:footprint(pos[0],pos[1],x.def||[.8,.6]);const md=Math.min(8,Math.max(2.2,Math.max(f.w,f.d)*20/22));
- const rm=[...(x.rmx||[])];if(f.idx>=0)rm.push(f.idx);const c=Math.cos(f.a),s=Math.sin(f.a);DATA.buildings.forEach((b,i)=>{const dx=b[0]-f.x,dz=b[1]-f.z,u=dx*c+dz*s,v=-dx*s+dz*c;if(Math.abs(u)<f.w/2+.15&&Math.abs(v)<f.d/2+.15&&i!==f.idx)rm.push(i)});
+ const rm=[...(x.rmx||[])];if(f.idx>=0&&!x.shared)rm.push(f.idx);const c=Math.cos(f.a),s=Math.sin(f.a);if(!x.shared)DATA.buildings.forEach((b,i)=>{const dx=b[0]-f.x,dz=b[1]-f.z,u=dx*c+dz*s,v=-dx*s+dz*c;if(Math.abs(u)<f.w/2+.15&&Math.abs(v)<f.d/2+.15&&i!==f.idx)rm.push(i)});
  const area=Math.round((x.areaM||f.w*f.d*400)/10)*10;
- const l={id,name,sub,te,cat,type,...x,fp:f,rm,pos:[f.x,f.z],md,W:f.w*20/md,D:f.d*20/md,FH:7.5/md,area,areaS:area.toLocaleString('en-IN'),h:1.5,r:22+md*2,gen:true};
+ const l={id,name,sub,te,cat,type,...x,fp:f,rm,pos:x.pinAt||[f.x,f.z],md,W:f.w*20/md,D:f.d*20/md,FH:7.5/md,area,areaS:area.toLocaleString('en-IN'),h:1.5,r:22+md*2,gen:true};
  Object.assign(l,genText(l,whereOf(l.pos)));LANDMARKS.push(l)}
 
 
@@ -537,9 +538,10 @@ const FLOOR=.42;
  for(const [x,z] of [[-58,66],[-62,48],[-50,70],[-67,30],[-78,20]])palm(sc,x,z,0,.3);
  sc.build(town)}
 /* landmark models in the town */
-for(const l of LANDMARKS){if(l.gen){const f=l.fp,g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=-f.a;g.scale.setScalar(l.md/20);town.add(g);const b=new Builder();GEN[l.type](b,g,l.W,l.D,l.FH,l,true);b.build(g,l.lm,{lm:l.id});g.traverse(o=>{if(o.isMesh)o.userData={lm:l.id}});g.updateMatrixWorld(true);l.h=new THREE.Box3().setFromObject(g).max.y;l.center.set(f.x,l.h*.3,f.z);continue}
+for(const l of LANDMARKS){if(l.gen&&l.shared)continue;if(l.gen){const f=l.fp,g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=-f.a;g.scale.setScalar(l.md/20);town.add(g);const b=new Builder();GEN[l.type](b,g,l.W,l.D,l.FH,l,true);b.build(g,l.lm,{lm:l.id});g.traverse(o=>{if(o.isMesh)o.userData={lm:l.id}});g.updateMatrixWorld(true);l.h=new THREE.Box3().setFromObject(g).max.y;l.center.set(f.x,l.h*.3,f.z);continue}
  const g=new THREE.Group();g.position.set(l.pos[0],0,l.pos[1]);g.rotation.y=l.rot||0;town.add(g);
  if(l.scale){const inner=new THREE.Group();inner.scale.setScalar(l.scale);g.add(inner);const b=new Builder();MODELS[l.id](b,inner,true);b.build(inner,l.lm,{lm:l.id});inner.traverse(o=>{if(o.isMesh)o.userData={lm:l.id}})}}
+for(const l of LANDMARKS)if(l.shared){const o=LM[l.shared];l.h=o.h;l.center.set(l.pos[0],l.h*.3,l.pos[1])}
 town.traverse(o=>{if(o.isMesh&&o.userData.lm&&!pickMeshes.includes(o))pickMeshes.push(o)});
 
 /* street lamps on the main roads */
