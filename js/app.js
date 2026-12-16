@@ -36,7 +36,7 @@ const dScene=new THREE.Scene();dScene.background=scene.background;
 const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,1,3000);
 const dcam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.5,2000);
 const controls=new OrbitControls(camera,canvas);
-Object.assign(controls,{enableDamping:true,dampingFactor:.055,rotateSpeed:.7,zoomSpeed:.85,panSpeed:.8,zoomToCursor:true,maxPolarAngle:1.3,minDistance:14,maxDistance:620,screenSpacePanning:false});
+Object.assign(controls,{enableDamping:true,dampingFactor:.055,rotateSpeed:.7,zoomSpeed:.85,panSpeed:.8,zoomToCursor:true,maxPolarAngle:1.3,minDistance:9,maxDistance:620,screenSpacePanning:false});
 let moving=false;controls.addEventListener('start',()=>{moving=true;fly=null});controls.addEventListener('end',()=>{moving=false});
 const dcontrols=new OrbitControls(dcam,canvas);
 Object.assign(dcontrols,{enableDamping:true,dampingFactor:.055,rotateSpeed:.7,zoomSpeed:.85,maxPolarAngle:1.35,minDistance:14,maxDistance:120,enabled:false,autoRotate:!REDUCED,autoRotateSpeed:.4});
@@ -391,17 +391,18 @@ function genText(l,w){const real=l.fp.real;
   hotel:{tag:'A bed near the buses',feats:['Rooms','Balconies','Rooftop sign'],desc:`A hotel ${w}.`,intro:`${l.name} is a hotel ${w}, a short walk from the buses.`,about:[]}
  }[l.type];
  return {tagline:T.tag,feats:T.feats,desc:T.desc,intro:T.intro,about:[...T.about,...(l.extra||[]),board],posNote:l.approx?'Approximate position, from local knowledge: on the main road beside the RTC bus station.':real?'Position and footprint come from OpenStreetMap.':'Position comes from a map listing; the building outline is not in the data.'}}
-const NB3=[['Neighbours','KFC, More Supermarket and Trends stand within about 30 m of each other.']];
+const NB3=[['Neighbours','KFC and Trends stand within about 30 m of each other on the main road.']];
 const GL=[
  ['pvr','PVR Sri Kanya','PVR New Sri Kanya Cinema Complex','శ్రీ కన్య','cinema','cinema',[16.6,-10.4],{sn:'PVR · SRI KANYA',sg:['#292929','#F4E3A2'],pri:2}],
  ['bangaraju','Bangaraju Theatre','Cinema hall','బంగార్రాజు థియేటర్','cinema','cinema',[-2.8,-10.4],{st:'బంగార్రాజు',sn:'BANGARAJU THEATRE',sg:['#F2E3B5','#7a2e1b'],pri:2,extra:[['Next door','Raju Theatre stands right beside it on the same street.']]}],
  ['raju','Raju Theatre','Raju Movie Max','రాజు థియేటర్','cinema','cinema',[-3.1,-8.7],{sn:'RAJU MOVIE MAX',sg:['#C9584A','#FFFDF7'],pri:2,extra:[['Next door','Bangaraju Theatre stands right beside it.']]}],
- ['satya','Sri Satya Shopping Mall','Shopping mall','','shops','mall',[-4.6,-22.4],{sn:'SRI SATYA SHOPPING MALL',sg:['#E8914A','#FFFDF7'],pri:2,extra:[['Neighbours','South Central Shopping Mall is about 50 m away.']]}],
- ['southcentral','South Central Shopping Mall','Shopping mall','','shops','mall',[-2.1,-21.3],{sn:'SOUTH CENTRAL',sg:['#2b4fa0','#FFFDF7'],pri:2,extra:[['Neighbours','Sri Satya Shopping Mall is about 50 m away.']]}],
- ['cmr','CMR Shopping Mall','Shopping mall','','shops','mall',[11.2,-17.1],{sn:'CMR SHOPPING MALL',sg:['#B5292E','#FFFFFF'],pri:2,fl:4,approx:true,extra:[['Where','On the main road (Narsipatnam – Tallapalem Road) beside the RTC bus station.']]}],
- ['vaibhav','Shree Vaibhav Shopping Mall','Shopping mall','','shops','mall',[22.7,-10.7],{sn:'SHREE VAIBHAV',sg:['#7a2e1b','#F4E3A2'],pri:2,def:[1.2,.9]}],
+ ['satya','Sri Satya Shopping Mall','Shopping mall','','shops','mall',[23.28,-12.27],{sn:'SRI SATYA SHOPPING MALL',sg:['#E8914A','#FFFDF7'],pri:2,fix:[1.4,1.1,.402],rmx:[7807,7810],extra:[['Where','On the main road, right opposite More Supermarket, the second building after Sri Krishna Palace. CMR Shopping Mall is diagonally across.']]}],
+ ['southcentral','South Central Shopping Mall','Shopping mall','','shops','mall',[-2.1,-21.3],{sn:'SOUTH CENTRAL',sg:['#2b4fa0','#FFFDF7'],pri:2,extra:[['Neighbours','Wrogn, S.R. Peta cloth shops and HDFC Bank are on the same stretch of the main road.']]}],
+ ['cmr','CMR Shopping Mall','Shopping mall','','shops','mall',[23.61,-8.54],{sn:'CMR SHOPPING MALL',sg:['#B5292E','#FFFFFF'],pri:2,fl:4,fix:[1.6,1.1,.211],rmx:[7803,7811,7833],extra:[['Where','On the main road, three buildings after Sri Krishna Palace and right after More Supermarket, in the same row. CMR Jewellery is directly opposite.']]}],
+ ['cmrj','CMR Jewellery','Jewellery showroom','','shops','store',[24.33,-11.92],{sn:'CMR JEWELLERY',sg:['#B5292E','#F4E3A2'],pri:1,fix:[1.2,.8,.211],rmx:[7837],col:'pink',tag:'Gold, silver and diamond jewellery',extra:[['Where','On the main road, directly opposite CMR Shopping Mall and next to Sri Satya Shopping Mall.']]}],
+ ['vaibhav','Shree Vaibhav Shopping Mall','Shopping mall','','shops','mall',[20.76,-9.54],{sn:'SHREE VAIBHAV',sg:['#7a2e1b','#F4E3A2'],pri:2,fix:[1.2,.9,.402],rmx:[7802],extra:[['Where','The first building after Sri Krishna Palace on the main road. More Supermarket is next door.']]}],
  ['kfc','KFC','Fast food','','shops','food',[28.4,-8.8],{sn:'KFC',sg:['#C8402F','#FFFFFF'],pri:2,def:[.7,.6],extra:NB3}],
- ['more','More Supermarket','Supermarket','','shops','store',[27.7,-10.2],{sn:'MORE SUPERMARKET',sg:['#E8914A','#FFFDF7'],pri:2,def:[.8,.6],col:'wall',tag:'Groceries and household goods',extra:NB3}],
+ ['more','More Supermarket','Supermarket','','shops','store',[21.93,-9.09],{sn:'MORE SUPERMARKET',sg:['#E8914A','#FFFDF7'],pri:2,fix:[1,.8,.402],rmx:[7803,7811],col:'wall',tag:'Groceries and household goods',extra:[['Where','Two buildings after Sri Krishna Palace on the main road, between Shree Vaibhav and CMR Shopping Mall. Sri Satya Shopping Mall is right opposite.']]}],
  ['trends','Trends','Clothing store','','shops','store',[27.9,-9.4],{sn:'TRENDS',sg:['#292929','#FFFDF7'],pri:1,def:[.7,.6],col:'pink',tag:'Clothes for the family',extra:NB3}],
  ['krishna','Sri Krishna Palace','Hotel','','shops','hotel',[18.8,-9.6],{sn:'SRI KRISHNA PALACE',sg:['#FFFDF7','#7a2e1b'],pri:1}],
  ['rajasekhar','Dr. Rajasekhar Reddy Hospital','Private hospital','','health','hospital',[0.2,-6.4],{sn:'DR. RAJASEKHAR REDDY HOSPITAL',sg:['#FFFDF7','#1f5130'],pri:2,fl:3}],
@@ -432,8 +433,8 @@ const GL=[
  ['park','Ruttala Lachapatrudu Park','Public park','','nature','park',[-12.2,-63.8],{sn:'RUTTALA LACHAPATRUDU PARK',sg:['#8EAD83','#13301a'],pri:1,def:[1.8,1.3]}],
  ['hp','HP fuel station','Hindustan Petroleum fuel station','','transport','fuel',[16.7,-14.5],{sn:'HP · PETROL',sg:['#2b4fa0','#FFFDF7'],pri:1}],
 ];
-for(const [id,name,sub,te,cat,type,pos,x] of GL){const f=footprint(pos[0],pos[1],x.def||[.8,.6]);const md=Math.min(8,Math.max(2.2,Math.max(f.w,f.d)*20/22));
- const rm=[];if(f.idx>=0)rm.push(f.idx);const c=Math.cos(f.a),s=Math.sin(f.a);DATA.buildings.forEach((b,i)=>{const dx=b[0]-f.x,dz=b[1]-f.z,u=dx*c+dz*s,v=-dx*s+dz*c;if(Math.abs(u)<f.w/2+.15&&Math.abs(v)<f.d/2+.15&&i!==f.idx)rm.push(i)});
+for(const [id,name,sub,te,cat,type,pos,x] of GL){const f=x.fix?{x:pos[0],z:pos[1],w:x.fix[0],d:x.fix[1],a:x.fix[2],idx:-1,real:false}:footprint(pos[0],pos[1],x.def||[.8,.6]);const md=Math.min(8,Math.max(2.2,Math.max(f.w,f.d)*20/22));
+ const rm=[...(x.rmx||[])];if(f.idx>=0)rm.push(f.idx);const c=Math.cos(f.a),s=Math.sin(f.a);DATA.buildings.forEach((b,i)=>{const dx=b[0]-f.x,dz=b[1]-f.z,u=dx*c+dz*s,v=-dx*s+dz*c;if(Math.abs(u)<f.w/2+.15&&Math.abs(v)<f.d/2+.15&&i!==f.idx)rm.push(i)});
  const area=Math.round((x.areaM||f.w*f.d*400)/10)*10;
  const l={id,name,sub,te,cat,type,...x,fp:f,rm,pos:[f.x,f.z],md,W:f.w*20/md,D:f.d*20/md,FH:7.5/md,area,areaS:area.toLocaleString('en-IN'),h:1.5,r:22+md*2,gen:true};
  Object.assign(l,genText(l,whereOf(l.pos)));LANDMARKS.push(l)}
@@ -629,6 +630,41 @@ canvas.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down||movi
  canvas.style.cursor=u&&(u.veh!==undefined||u.lm)?'pointer':'';tip.textContent=t;tip.style.opacity=t?1:0;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px'});
 canvas.addEventListener('pointerleave',()=>tip.style.opacity=0);
 
+/* ---------- map-style navigation (city) ----------
+   drag = grab the ground and move it (the point under the finger stays under it), with inertia
+   right-drag, or shift/ctrl + drag = rotate and tilt · two fingers = pinch zoom and rotate
+   wheel = smooth zoom towards the cursor · double-click or double-tap = zoom in there */
+controls.enablePan=false;
+controls.mouseButtons={LEFT:null,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};
+controls.touches={ONE:null,TWO:THREE.TOUCH.DOLLY_ROTATE};
+const GP=new THREE.Plane(new THREE.Vector3(0,1,0),0),_n=new THREE.Vector2(),_h=new THREE.Vector3(),_d=new THREE.Vector3();
+function ground(x,y,out){_n.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(_n,camera);if(ray.ray.direction.y>-.03)return null;return ray.ray.intersectPlane(GP,out)}
+function shiftView(d){const t=controls.target,nx=THREE.MathUtils.clamp(t.x+d.x,BX0,BX1),nz=THREE.MathUtils.clamp(t.z+d.z,BZ0,BZ1);d.set(nx-t.x,0,nz-t.z);t.add(d);camera.position.add(d);return d}
+const PTR=new Map();let pan=null,wz=null,lastTap=null;const pvel=new THREE.Vector3();
+canvas.addEventListener('pointerdown',e=>{controls.mouseButtons.LEFT=(e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)?THREE.MOUSE.PAN:null},{capture:true});
+canvas.addEventListener('pointerdown',e=>{PTR.set(e.pointerId,[e.clientX,e.clientY]);pvel.set(0,0,0);wz=null;
+ if(MODE!=='city'||PTR.size>1||(e.pointerType==='mouse'&&(e.button!==0||controls.mouseButtons.LEFT!==null))){pan=null;return}
+ const a=ground(e.clientX,e.clientY,new THREE.Vector3());if(!a)return;pan={id:e.pointerId,a,t:performance.now()};fly=null;follow=false;moving=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!pan||e.pointerId!==pan.id)return;const h=ground(e.clientX,e.clientY,_h);if(!h)return;
+ const d=shiftView(_d.subVectors(pan.a,h));const now=performance.now(),dt=Math.max(6,now-pan.t)/1000;pvel.lerp(d.divideScalar(dt),.6);pan.t=now});
+function endPtr(e){const st=PTR.get(e.pointerId);PTR.delete(e.pointerId);
+ if(pan&&e.pointerId===pan.id){if(performance.now()-pan.t>60)pvel.set(0,0,0);pan=null;moving=false}
+ if(!st||MODE!=='city'||e.type!=='pointerup')return;if(Math.hypot(e.clientX-st[0],e.clientY-st[1])>8){lastTap=null;return}
+ const now=performance.now();if(lastTap&&now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<36){lastTap=null;zoomAt(e.clientX,e.clientY)}else lastTap={t:now,x:e.clientX,y:e.clientY}}
+canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+function zoomAt(x,y){const p=ground(x,y,new THREE.Vector3());if(!p)return;const off=camera.position.clone().sub(controls.target),len=off.length();
+ flyTo({t:p,r:THREE.MathUtils.clamp(len*.45,controls.minDistance,controls.maxDistance),phi:Math.acos(off.y/len),th:Math.atan2(off.x,off.z)},.8)}
+canvas.addEventListener('wheel',e=>{if(MODE!=='city')return;e.preventDefault();e.stopImmediatePropagation();
+ let dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);if(e.ctrlKey)dy*=3;dy=THREE.MathUtils.clamp(dy,-240,240);
+ const p=ground(e.clientX,e.clientY,new THREE.Vector3())||controls.target.clone();fly=null;follow=false;pvel.set(0,0,0);
+ if(!wz)wz={p,f:0};else wz.p.copy(p);wz.f+=dy*.0016},{capture:true,passive:false});
+function stepNav(dt){if(fly){pvel.set(0,0,0);wz=null;return}
+ if(!pan&&pvel.lengthSq()>1e-3){shiftView(_d.copy(pvel).multiplyScalar(dt));pvel.multiplyScalar(Math.exp(-dt*4.5))}else if(!pan)pvel.set(0,0,0);
+ if(wz){const step=wz.f*(1-Math.exp(-dt*16));wz.f-=step;const off=camera.position.clone().sub(controls.target),len=off.length();
+  let k=Math.exp(step);k=THREE.MathUtils.clamp(len*k,controls.minDistance,controls.maxDistance)/len;const P=wz.p;
+  camera.position.sub(P).multiplyScalar(k).add(P);controls.target.sub(P).multiplyScalar(k).add(P);controls.target.y=0;
+  if(Math.abs(wz.f)<1e-4||k===1&&Math.abs(step)>1e-4)wz=null}}
+
 /* ---------- detail pages ---------- */
 const DIO={};
 function diorama(l){if(DIO[l.id])return DIO[l.id];const g=new THREE.Group();
@@ -737,7 +773,7 @@ const clock=new THREE.Clock();
 let fAcc=0,fN=0,PR=renderer.getPixelRatio();
 function loop(now){const raw=clock.getDelta(),dt=Math.min(raw,.05);stepFly(now);
  fAcc+=raw;if(++fN===90){const avg=fAcc/fN;fAcc=0;fN=0;if(avg>.026&&PR>1&&!document.hidden){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);setOffsets()}}
- if(MODE==='city'){for(const c of clouds){c.position.x+=dt*1.6;if(c.position.x>140)c.position.x=-140}stepVehicles(dt);if(selV&&follow&&!fly){const off=camera.position.clone().sub(controls.target);controls.target.lerp(selV.g.position,.12);camera.position.copy(controls.target).add(off)}controls.update();updatePins();updateVCard();renderer.render(scene,camera)}
+ if(MODE==='city'){for(const c of clouds){c.position.x+=dt*1.6;if(c.position.x>140)c.position.x=-140}stepVehicles(dt);if(selV&&follow&&!fly){const off=camera.position.clone().sub(controls.target);controls.target.lerp(selV.g.position,.12);camera.position.copy(controls.target).add(off)}stepNav(dt);controls.update();updatePins();updateVCard();renderer.render(scene,camera)}
  else{dcontrols.update();dcam.updateMatrixWorld();updatePins();renderer.render(dScene,dcam)}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
